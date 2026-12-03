@@ -1,5 +1,5 @@
 <?php
-$pageTitle = "แบบฟอร์มลงทะเบียนและตรวจสอบข้อมูล - suphakon";
+$pageTitle = "แบบฟอร์มสมัครสมาชิกสระว่ายน้ำชลเดชน์ - suphakon";
 include 'includes/header.php';
 include 'includes/navbar.php';
 
@@ -11,25 +11,15 @@ function test_input($data) {
     return $data;
 }
 
-// กำหนดตัวแปรเก็บค่าและตัวแปรเก็บข้อความแจ้งเตือน Error
-$student_id = $fullname = $email = $phone = $birthdate = $gender = $major = $note = "";
-$skills = [];
+// ประกาศตัวแปรเก็บข้อมูลและตัวแปรเก็บ Error
+$fullname = $email = $phone = $birthdate = $gender = $member_type = $time_slot = $note = "";
+$equipments = [];
 $errors = [];
 $isSubmitted = false;
 
-// ตรวจสอบเมื่อมีการกดส่งฟอร์ม (POST)
+// ตรวจสอบเมื่อมีการส่งฟอร์มแบบ POST
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
-    // 1. ตรวจสอบรหัสนักศึกษา
-    if (empty($_POST["student_id"])) {
-        $errors["student_id"] = "กรุณากรอกรหัสนักศึกษา";
-    } else {
-        $student_id = test_input($_POST["student_id"]);
-        if (!preg_match("/^[0-9]{10}$/", $student_id)) {
-            $errors["student_id"] = "รหัสนักศึกษาต้องเป็นตัวเลข 10 หลัก";
-        }
-    }
-
-    // 2. ตรวจสอบชื่อ - นามสกุล
+    // 1. ตรวจสอบชื่อ - นามสกุล
     if (empty($_POST["fullname"])) {
         $errors["fullname"] = "กรุณากรอกชื่อ - นามสกุล";
     } else {
@@ -39,7 +29,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         }
     }
 
-    // 3. ตรวจสอบอีเมล
+    // 2. ตรวจสอบอีเมล
     if (empty($_POST["email"])) {
         $errors["email"] = "กรุณากรอกอีเมล";
     } else {
@@ -49,9 +39,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         }
     }
 
-    // 4. ตรวจสอบเบอร์โทรศัพท์
+    // 3. ตรวจสอบเบอร์โทรศัพท์
     if (empty($_POST["phone"])) {
-        $errors["phone"] = "กรุณากรอกเบอร์โทรศัพท์มือถือ";
+        $errors["phone"] = "กรุณากรอกเบอร์โทรศัพท์";
     } else {
         $phone = test_input($_POST["phone"]);
         if (!preg_match("/^0[0-9]{9}$/", $phone)) {
@@ -59,7 +49,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         }
     }
 
-    // 5. ตรวจสอบวันเกิด
+    // 4. ตรวจสอบวันเดือนปีเกิด
     if (empty($_POST["birthdate"])) {
         $errors["birthdate"] = "กรุณาเลือกวันเดือนปีเกิด";
     } else {
@@ -69,152 +59,149 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         }
     }
 
-    // 6. ตรวจสอบเพศ
+    // 5. ตรวจสอบเพศ
     if (empty($_POST["gender"])) {
         $errors["gender"] = "กรุณาเลือกเพศ";
     } else {
         $gender = test_input($_POST["gender"]);
-        $allowedGenders = ["ชาย", "หญิง", "ไม่ระบุ"];
-        if (!in_array($gender, $allowedGenders)) {
-            $errors["gender"] = "ค่าเพศที่เลือกไม่ถูกต้อง";
+        if (!in_array($gender, ["ชาย", "หญิง", "ไม่ระบุ"])) {
+            $errors["gender"] = "ข้อมูลเพศไม่ถูกต้อง";
         }
     }
 
-    // 7. ตรวจสอบสาขาวิชา
-    if (empty($_POST["major"])) {
-        $errors["major"] = "กรุณาเลือกสาขาวิชา";
+    // 6. ตรวจสอบประเภทสมาชิก
+    if (empty($_POST["member_type"])) {
+        $errors["member_type"] = "กรุณาเลือกประเภทสมาชิก";
     } else {
-        $major = test_input($_POST["major"]);
-    }
-
-    // 8. ตรวจสอบทักษะ (Checkbox - ไม่บังคับเลือก แต่กรองค่าทุกตัว)
-    if (!empty($_POST["skills"]) && is_array($_POST["skills"])) {
-        foreach ($_POST["skills"] as $skill) {
-            $skills[] = test_input($skill);
+        $member_type = test_input($_POST["member_type"]);
+        if (!in_array($member_type, ["2000", "10000"])) {
+            $errors["member_type"] = "ประเภทสมาชิกไม่ถูกต้อง";
         }
     }
 
-    // 9. หมายเหตุเพิ่มเติม (Textarea)
+    // 7. ตรวจสอบรอบเวลาที่ใช้บริการ
+    if (empty($_POST["time_slot"])) {
+        $errors["time_slot"] = "กรุณาเลือกรอบเวลาที่สะดวกใช้บริการ";
+    } else {
+        $time_slot = test_input($_POST["time_slot"]);
+    }
+
+    // 8. อุปกรณ์เสริมที่ต้องการเช่า (Checkbox - ไม่บังคับ แต่กรองค่าทุกตัว)
+    if (!empty($_POST["equipments"]) && is_array($_POST["equipments"])) {
+        foreach ($_POST["equipments"] as $item) {
+            $equipments[] = test_input($item);
+        }
+    }
+
+    // 9. โรคประจำตัว / หมายเหตุเพิ่มเติม (Textarea)
     if (!empty($_POST["note"])) {
         $note = test_input($_POST["note"]);
     }
 
-    // หากไม่มี Error ใดๆ ให้ถือว่าผ่านการตรวจสอบพร้อมแสดงผล
+    // หากไม่มี Error ให้เปิดสถานะพร้อมแสดงผล
     if (empty($errors)) {
         $isSubmitted = true;
     }
 }
 ?>
 
-<main class="container mx-auto my-8 px-4 md:px-6 flex-grow max-w-3xl">
-    <div class="bg-white border border-slate-300 rounded-xl shadow-sm p-6 md:p-8 text-slate-800">
-        <h1 class="text-2xl font-bold text-slate-900 border-b border-slate-200 pb-4 mb-6">
-            แบบฟอร์มลงทะเบียนข้อมูลนักศึกษา (8 รายการ)
+<main class="container mx-auto my-8 px-4 md:px-6 flex-grow max-w-2xl">
+    <div class="bg-white border border-slate-300 rounded-xl p-6 md:p-8 shadow-sm text-slate-800">
+        <h1 class="text-2xl font-bold text-emerald-600 border-b border-slate-200 pb-4 mb-6">
+            แบบฟอร์มสมัครสมาชิกสระว่ายน้ำชลเดชน์
         </h1>
 
         <?php if ($isSubmitted): ?>
             <!-- ส่วนแสดงผลลัพธ์เมื่อผ่านการตรวจสอบข้อมูลทั้งหมด -->
             <div class="bg-emerald-50 border border-emerald-200 rounded-lg p-6 space-y-3">
-                <div class="flex items-center gap-2 text-emerald-700 font-bold text-lg border-b border-emerald-200 pb-2">
-                    <span>บันทึกและตรวจสอบข้อมูลสำเร็จ!</span>
-                </div>
+                <h2 class="text-lg font-bold text-emerald-800 border-b border-emerald-200 pb-2">
+                    บันทึกข้อมูลการสมัครสมาชิกเรียบร้อยแล้ว
+                </h2>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm pt-2">
-                    <p><strong class="text-slate-900">1. รหัสนักศึกษา:</strong> <?php echo $student_id; ?></p>
-                    <p><strong class="text-slate-900">2. ชื่อ - นามสกุล:</strong> <?php echo $fullname; ?></p>
-                    <p><strong class="text-slate-900">3. อีเมล:</strong> <?php echo $email; ?></p>
-                    <p><strong class="text-slate-900">4. เบอร์โทรศัพท์:</strong> <?php echo $phone; ?></p>
-                    <p><strong class="text-slate-900">5. วันเดือนปีเกิด:</strong> <?php echo $birthdate; ?></p>
-                    <p><strong class="text-slate-900">6. เพศ:</strong> <?php echo $gender; ?></p>
-                    <p class="sm:col-span-2"><strong class="text-slate-900">7. สาขาวิชา:</strong> <?php echo $major; ?></p>
-                    <p class="sm:col-span-2">
-                        <strong class="text-slate-900">8. ทักษะที่สนใจ:</strong> 
-                        <?php echo !empty($skills) ? implode(", ", $skills) : "-"; ?>
+                <div class="space-y-2 text-sm pt-1">
+                    <p><strong class="text-slate-900">1. ชื่อ - นามสกุล :</strong> <?php echo $fullname; ?></p>
+                    <p><strong class="text-slate-900">2. อีเมล :</strong> <?php echo $email; ?></p>
+                    <p><strong class="text-slate-900">3. โทรศัพท์ :</strong> <?php echo $phone; ?></p>
+                    <p><strong class="text-slate-900">4. วันเดือนปีเกิด :</strong> <?php echo $birthdate; ?></p>
+                    <p><strong class="text-slate-900">5. เพศ :</strong> <?php echo $gender; ?></p>
+                    <p>
+                        <strong class="text-slate-900">6. ประเภทสมาชิก :</strong> 
+                        <?php echo ($member_type === "2000") ? "ประเภทสมาชิกปกติ (ปีละ 2,000 บาท)" : "ประเภทสมาชิกพรีเมียม (ปีละ 10,000 บาท)"; ?>
                     </p>
-                    <p class="sm:col-span-2">
-                        <strong class="text-slate-900">หมายเหตุเพิ่มเติม:</strong> 
+                    <p><strong class="text-slate-900">7. รอบเวลาที่สะดวก :</strong> <?php echo $time_slot; ?></p>
+                    <p>
+                        <strong class="text-slate-900">8. อุปกรณ์เสริมที่เช่า :</strong> 
+                        <?php echo !empty($equipments) ? implode(", ", $equipments) : "ไม่มี"; ?>
+                    </p>
+                    <p>
+                        <strong class="text-slate-900">โรคประจำตัว / หมายเหตุ :</strong> 
                         <?php echo !empty($note) ? nl2br($note) : "-"; ?>
                     </p>
                 </div>
 
                 <div class="pt-4">
-                    <a href="<?php echo htmlspecialchars($_SERVER['PHP_SELF']); ?>" 
-                       class="inline-block bg-slate-800 hover:bg-slate-900 text-white text-sm font-medium px-5 py-2.5 rounded-lg transition">
-                        &larr; กรอกข้อมูลใหม่
+                    <a href="<?php echo htmlspecialchars($_SERVER['PHP_SELF']); ?>"
+                       class="inline-block bg-slate-700 hover:bg-slate-800 text-white text-sm font-medium px-4 py-2 rounded-lg transition">
+                        &larr; กลับไปหน้ากรอกแบบฟอร์ม
                     </a>
                 </div>
             </div>
 
         <?php else: ?>
-            <!-- แจ้งเตือนภาพรวมหากมีช่องที่กรอกไม่ถูกต้อง -->
+            <!-- กล่องแจ้งเตือนรวมเมื่อกรอกข้อมูลผิด -->
             <?php if (!empty($errors)): ?>
-                <div class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg mb-6 text-sm">
-                    <strong>พบข้อผิดพลาดในการกรอกข้อมูล:</strong> กรุณาตรวจสอบช่องที่มีข้อความสีแดงด้านล่าง
+                <div class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg mb-5 text-sm">
+                    <strong>ไม่สามารถบันทึกข้อมูลได้:</strong> กรุณาตรวจสอบช่องที่มีข้อความแจ้งเตือนสีแดงด้านล่าง
                 </div>
             <?php endif; ?>
 
-            <!-- แบบฟอร์มรับข้อมูล -->
             <form action="<?php echo htmlspecialchars($_SERVER['PHP_SELF']); ?>" method="post" novalidate class="space-y-4">
                 
-                <!-- รายการที่ 1: รหัสนักศึกษา -->
+                <!-- 1. ชื่อ - นามสกุล -->
                 <div>
-                    <label for="student_id" class="block font-medium mb-1">1. รหัสนักศึกษา <span class="text-red-500">*</span></label>
-                    <input type="text" id="student_id" name="student_id" maxlength="10" value="<?php echo $student_id; ?>"
-                           placeholder="กรอกตัวเลข 10 หลัก (เช่น 6814421017)"
-                           class="w-full border <?php echo isset($errors['student_id']) ? 'border-red-500 bg-red-50' : 'border-slate-300'; ?> rounded-lg px-3 py-2">
-                    <?php if (isset($errors['student_id'])): ?>
-                        <p class="text-red-600 text-xs mt-1"><?php echo $errors['student_id']; ?></p>
-                    <?php endif; ?>
-                </div>
-
-                <!-- รายการที่ 2: ชื่อ - นามสกุล -->
-                <div>
-                    <label for="fullname" class="block font-medium mb-1">2. ชื่อ - นามสกุล <span class="text-red-500">*</span></label>
-                    <input type="text" id="fullname" name="fullname" value="<?php echo $fullname; ?>"
-                           placeholder="กรอกชื่อและนามสกุล"
-                           class="w-full border <?php echo isset($errors['fullname']) ? 'border-red-500 bg-red-50' : 'border-slate-300'; ?> rounded-lg px-3 py-2">
+                    <label for="fullname" class="block font-medium text-slate-700">1. ชื่อ - นามสกุล <span class="text-red-500">*</span></label>
+                    <input type="text" name="fullname" id="fullname" value="<?php echo $fullname; ?>" placeholder="กรอกชื่อสกุล"
+                           class="w-full border <?php echo isset($errors['fullname']) ? 'border-red-500 bg-red-50' : 'border-slate-300'; ?> rounded-lg px-3 py-2 mt-1">
                     <?php if (isset($errors['fullname'])): ?>
                         <p class="text-red-600 text-xs mt-1"><?php echo $errors['fullname']; ?></p>
                     <?php endif; ?>
                 </div>
 
-                <!-- รายการที่ 3 & 4: อีเมล และ เบอร์โทรศัพท์ -->
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- 2. อีเมล & 3. โทรศัพท์ -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                        <label for="email" class="block font-medium mb-1">3. อีเมล <span class="text-red-500">*</span></label>
-                        <input type="email" id="email" name="email" value="<?php echo $email; ?>"
-                               placeholder="example@email.com"
-                               class="w-full border <?php echo isset($errors['email']) ? 'border-red-500 bg-red-50' : 'border-slate-300'; ?> rounded-lg px-3 py-2">
+                        <label for="email" class="block font-medium text-slate-700">2. อีเมล <span class="text-red-500">*</span></label>
+                        <input type="email" name="email" id="email" value="<?php echo $email; ?>" placeholder="กรอกเมล"
+                               class="w-full border <?php echo isset($errors['email']) ? 'border-red-500 bg-red-50' : 'border-slate-300'; ?> rounded-lg px-3 py-2 mt-1">
                         <?php if (isset($errors['email'])): ?>
                             <p class="text-red-600 text-xs mt-1"><?php echo $errors['email']; ?></p>
                         <?php endif; ?>
                     </div>
 
                     <div>
-                        <label for="phone" class="block font-medium mb-1">4. เบอร์โทรศัพท์มือถือ <span class="text-red-500">*</span></label>
-                        <input type="tel" id="phone" name="phone" maxlength="10" value="<?php echo $phone; ?>"
-                               placeholder="08XXXXXXXX"
-                               class="w-full border <?php echo isset($errors['phone']) ? 'border-red-500 bg-red-50' : 'border-slate-300'; ?> rounded-lg px-3 py-2">
+                        <label for="phone" class="block font-medium text-slate-700">3. โทรศัพท์ <span class="text-red-500">*</span></label>
+                        <input type="tel" name="phone" id="phone" maxlength="10" value="<?php echo $phone; ?>" placeholder="08XXXXXXXX"
+                               class="w-full border <?php echo isset($errors['phone']) ? 'border-red-500 bg-red-50' : 'border-slate-300'; ?> rounded-lg px-3 py-2 mt-1">
                         <?php if (isset($errors['phone'])): ?>
                             <p class="text-red-600 text-xs mt-1"><?php echo $errors['phone']; ?></p>
                         <?php endif; ?>
                     </div>
                 </div>
 
-                <!-- รายการที่ 5 & 6: วันเกิด และ เพศ -->
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- 4. วันเดือนปีเกิด & 5. เพศ -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                        <label for="birthdate" class="block font-medium mb-1">5. วันเดือนปีเกิด <span class="text-red-500">*</span></label>
-                        <input type="date" id="birthdate" name="birthdate" value="<?php echo $birthdate; ?>"
-                               class="w-full border <?php echo isset($errors['birthdate']) ? 'border-red-500 bg-red-50' : 'border-slate-300'; ?> rounded-lg px-3 py-2">
+                        <label for="birthdate" class="block font-medium text-slate-700">4. วันเดือนปีเกิด <span class="text-red-500">*</span></label>
+                        <input type="date" name="birthdate" id="birthdate" value="<?php echo $birthdate; ?>"
+                               class="w-full border <?php echo isset($errors['birthdate']) ? 'border-red-500 bg-red-50' : 'border-slate-300'; ?> rounded-lg px-3 py-2 mt-1">
                         <?php if (isset($errors['birthdate'])): ?>
                             <p class="text-red-600 text-xs mt-1"><?php echo $errors['birthdate']; ?></p>
                         <?php endif; ?>
                     </div>
 
                     <div>
-                        <span class="block font-medium mb-1">6. เพศ <span class="text-red-500">*</span></span>
-                        <div class="flex items-center gap-4 pt-2">
+                        <span class="block font-medium text-slate-700">5. เพศ <span class="text-red-500">*</span></span>
+                        <div class="flex items-center gap-4 mt-2.5">
                             <label class="inline-flex items-center gap-1.5 cursor-pointer">
                                 <input type="radio" name="gender" value="ชาย" <?php echo ($gender === "ชาย") ? "checked" : ""; ?>>
                                 <span>ชาย</span>
@@ -234,58 +221,76 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                     </div>
                 </div>
 
-                <!-- รายการที่ 7: สาขาวิชา -->
+                <!-- 6. ประเภทสมาชิก (จากโค้ดสระว่ายน้ำเดิม) -->
                 <div>
-                    <label for="major" class="block font-medium mb-1">7. สาขาวิชา <span class="text-red-500">*</span></label>
-                    <select id="major" name="major"
-                            class="w-full border <?php echo isset($errors['major']) ? 'border-red-500 bg-red-50' : 'border-slate-300'; ?> rounded-lg px-3 py-2 bg-white">
-                        <option value="">-- กรุณาเลือกสาขาวิชา --</option>
-                        <option value="เทคโนโลยีสารสนเทศ" <?php echo ($major === "เทคโนโลยีสารสนเทศ") ? "selected" : ""; ?>>เทคโนโลยีสารสนเทศ</option>
-                        <option value="วิทยาการคอมพิวเตอร์" <?php echo ($major === "วิทยาการคอมพิวเตอร์") ? "selected" : ""; ?>>วิทยาการคอมพิวเตอร์</option>
-                        <option value="วิศวกรรมซอฟต์แวร์" <?php echo ($major === "วิศวกรรมซอฟต์แวร์") ? "selected" : ""; ?>>วิศวกรรมซอฟต์แวร์</option>
-                        <option value="เทคโนโลยีมัลติมีเดีย" <?php echo ($major === "เทคโนโลยีมัลติมีเดีย") ? "selected" : ""; ?>>เทคโนโลยีมัลติมีเดีย</option>
-                    </select>
-                    <?php if (isset($errors['major'])): ?>
-                        <p class="text-red-600 text-xs mt-1"><?php echo $errors['major']; ?></p>
+                    <span class="block font-medium text-slate-700 mb-1">6. ประเภทสมาชิก <span class="text-red-500">*</span></span>
+                    <div class="space-y-1.5 bg-slate-50 p-3 rounded-lg border <?php echo isset($errors['member_type']) ? 'border-red-500' : 'border-slate-200'; ?>">
+                        <div>
+                            <input type="radio" name="member_type" id="member_normal" value="2000" <?php echo ($member_type === "2000") ? "checked" : ""; ?>>
+                            <label for="member_normal" class="cursor-pointer">ประเภทสมาชิกปกติ ปีละ 2,000 บาท</label>
+                        </div>
+                        <div>
+                            <input type="radio" name="member_type" id="member_premium" value="10000" <?php echo ($member_type === "10000") ? "checked" : ""; ?>>
+                            <label for="member_premium" class="cursor-pointer">ประเภทสมาชิกพรีเมียม ปีละ 10,000 บาท</label>
+                        </div>
+                    </div>
+                    <?php if (isset($errors['member_type'])): ?>
+                        <p class="text-red-600 text-xs mt-1"><?php echo $errors['member_type']; ?></p>
                     <?php endif; ?>
                 </div>
 
-                <!-- รายการที่ 8: ทักษะที่สนใจ (Checkbox) -->
+                <!-- 7. รอบเวลาที่สะดวกใช้บริการ -->
                 <div>
-                    <span class="block font-medium mb-1">8. ทักษะที่สนใจ (เลือกได้มากกว่า 1 ข้อ)</span>
+                    <label for="time_slot" class="block font-medium text-slate-700">7. รอบเวลาที่สะดวกใช้บริการ <span class="text-red-500">*</span></label>
+                    <select name="time_slot" id="time_slot"
+                            class="w-full border <?php echo isset($errors['time_slot']) ? 'border-red-500 bg-red-50' : 'border-slate-300'; ?> rounded-lg px-3 py-2 mt-1 bg-white">
+                        <option value="">-- เลือกรอบเวลา --</option>
+                        <option value="รอบเช้า (06.00 - 10.00 น.)" <?php echo ($time_slot === "รอบเช้า (06.00 - 10.00 น.)") ? "selected" : ""; ?>>รอบเช้า (06.00 - 10.00 น.)</option>
+                        <option value="รอบบ่าย (13.00 - 16.00 น.)" <?php echo ($time_slot === "รอบบ่าย (13.00 - 16.00 น.)") ? "selected" : ""; ?>>รอบบ่าย (13.00 - 16.00 น.)</option>
+                        <option value="รอบเย็น (16.30 - 20.30 น.)" <?php echo ($time_slot === "รอบเย็น (16.30 - 20.30 น.)") ? "selected" : ""; ?>>รอบเย็น (16.30 - 20.30 น.)</option>
+                    </select>
+                    <?php if (isset($errors['time_slot'])): ?>
+                        <p class="text-red-600 text-xs mt-1"><?php echo $errors['time_slot']; ?></p>
+                    <?php endif; ?>
+                </div>
+
+                <!-- 8. อุปกรณ์เสริมที่ต้องการเช่า (Checkbox) -->
+                <div>
+                    <span class="block font-medium text-slate-700 mb-1">8. อุปกรณ์เสริมที่ต้องการเช่า (เลือกได้หลายรายการ)</span>
                     <div class="flex flex-wrap gap-4 pt-1">
                         <?php
-                        $skillOptions = ["HTML / CSS", "JavaScript", "PHP & MySQL", "UI/UX Design"];
-                        foreach ($skillOptions as $opt):
+                        $eqList = ["หมวกว่ายน้ำ", "แว่นตาว่ายน้ำ", "โฟมฝึกว่ายน้ำ", "ล็อกเกอร์เก็บของ"];
+                        foreach ($eqList as $eq):
                         ?>
                             <label class="inline-flex items-center gap-1.5 cursor-pointer">
-                                <input type="checkbox" name="skills[]" value="<?php echo $opt; ?>"
-                                       <?php echo in_array($opt, $skills) ? "checked" : ""; ?>>
-                                <span><?php echo $opt; ?></span>
+                                <input type="checkbox" name="equipments[]" value="<?php echo $eq; ?>"
+                                       <?php echo in_array($eq, $equipments) ? "checked" : ""; ?>>
+                                <span><?php echo $eq; ?></span>
                             </label>
                         <?php endforeach; ?>
                     </div>
                 </div>
 
-                <!-- รายการเพิ่มเติม: หมายเหตุ -->
+                <!-- 9. โรคประจำตัว / หมายเหตุเพิ่มเติม -->
                 <div>
-                    <label for="note" class="block font-medium mb-1">หมายเหตุเพิ่มเติม (ถ้ามี)</label>
-                    <textarea id="note" name="note" rows="3" placeholder="ระบุข้อความเพิ่มเติม..."
-                              class="w-full border border-slate-300 rounded-lg px-3 py-2"><?php echo $note; ?></textarea>
+                    <label for="note" class="block font-medium text-slate-700">โรคประจำตัว / หมายเหตุเพิ่มเติม</label>
+                    <textarea name="note" id="note" rows="2" placeholder="ระบุโรคประจำตัวหรือข้อมูลที่เจ้าหน้าที่ควรทราบ (ถ้ามี)"
+                              class="w-full border border-slate-300 rounded-lg px-3 py-2 mt-1"><?php echo $note; ?></textarea>
                 </div>
 
-                <!-- ปุ่มส่งและล้างข้อมูล -->
+                <!-- ปุ่มส่งฟอร์ม -->
                 <div class="flex justify-end gap-3 pt-3 border-t border-slate-200">
                     <button type="reset" class="px-5 py-2 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-100 transition">
-                        ล้างค่า
+                        ล้างข้อมูล
                     </button>
-                    <button type="submit" class="px-6 py-2 rounded-lg bg-blue-600 text-white font-medium hover:bg-blue-700 shadow-sm transition">
-                        ส่งข้อมูล
-                    </button>
+                    <input type="submit" value="Register"
+                           class="bg-emerald-500 hover:bg-emerald-600 text-white font-medium px-6 py-2 rounded-lg cursor-pointer shadow-sm transition">
                 </div>
             </form>
         <?php endif; ?>
     </div>
 </main>
 
-<?php include 'includes/footer.php'; ?>
+<?php
+include 'includes/footer.php';
+?>
